@@ -1,122 +1,164 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useEffect, useState } from "react";
+import "./App.css";
+import { useTasks } from "./hooks/useTasks";
+import TaskList from "./components/TaskList";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const {
+    isLoading,
+    tasks,
+    getTasks,
+    createTasks,
+    deleteTask,
+    updateTask,
+    taskToShow,
+    setTaskToShow,
+  } = useTasks();
+  const [isCreatingTask, setIsCreatingTask] = useState(false);
+  const clearNewTask = {
+    title: "",
+    description: "",
+    priority: "",
+  };
+  const [newTask, setNewTask] = useState(clearNewTask);
+
+  useEffect(() => {
+    getTasks();
+  }, []);
+
+  const handleFilter = (isCompleted) => {
+    const tasksFilter = tasks.filter((task) => task.completed === isCompleted);
+    setTaskToShow(tasksFilter);
+  };
+
+  if (isLoading) {
+    return <p>Cargando...</p>;
+  }
+
+  if (isCreatingTask) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          justifyContent: "center",
+          marginTop: 50,
+        }}
+      >
+        <form
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "20px",
+          }}
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              const res = await createTasks(newTask);
+              if (res === 201) {
+                setIsCreatingTask(false);
+                setNewTask(clearNewTask);
+              }
+            } catch (err) {
+              console.log(err);
+            }
+          }}
+        >
+          <input
+            style={{ border: "none", background: "white", color: "black" }}
+            type="text"
+            value={newTask.title}
+            onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
+          />
+          <input
+            style={{ border: "none", background: "white", color: "black" }}
+            type="text"
+            value={newTask.description}
+            onChange={(e) =>
+              setNewTask({ ...newTask, description: e.target.value })
+            }
+          />
+          <input
+            style={{ border: "none", background: "white", color: "black" }}
+            type="text"
+            value={newTask.priority}
+            onChange={(e) =>
+              setNewTask({ ...newTask, priority: e.target.value })
+            }
+          />
+          <button
+            style={{
+              border: "none",
+              background: "#302d31",
+              padding: 5,
+              borderRadius: 2,
+            }}
+          >
+            Crear tarea
+          </button>
+          <button
+            style={{
+              border: "none",
+              background: "#6f1e1e",
+              padding: 5,
+              borderRadius: 2,
+            }}
+            onClick={() => setIsCreatingTask(false)}
+          >
+            Volver al menu principal
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+    <div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexDirection: "column",
+          gap: 10,
+          marginTop: 20,
+        }}
+      >
+        <button onClick={() => handleFilter(true)}>
+          Filtrar por completadas
         </button>
-      </section>
+        <button onClick={() => handleFilter(false)}>
+          Filtrar por NO completadas
+        </button>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {tasks.length > 0 ? (
+          taskToShow.map((task) => (
+            <TaskList
+              task={task}
+              key={task.id}
+              handleDelete={deleteTask}
+              handleUpdateCompleted={updateTask}
+            />
+          ))
+        ) : (
+          <p>No hay tareas disponibles</p>
+        )}
+      </div>
+      <button
+        onClick={() => setIsCreatingTask(true)}
+        style={{
+          border: "none",
+          background: "grey",
+          padding: 5,
+          borderRadius: 2,
+          cursor: "pointer",
+          marginTop: 10,
+        }}
+      >
+        Crear una nueva tarea
+      </button>
+    </div>
+  );
 }
 
-export default App
+export default App;
