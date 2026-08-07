@@ -3,7 +3,7 @@ import { useState } from "react";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export function useTasks() {
-  const [tasks, setTasks] = useState("");
+  const [tasks, setTasks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   //   Anda
@@ -50,5 +50,23 @@ export function useTasks() {
     }
   };
 
-  return { isLoading, tasks, getTasks, createTasks, deleteTask };
+  const updateTask = async (task) => {
+    const taskToSend = { ...task, completed: true };
+    try {
+      const response = await fetch(`${API_URL}/${task.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(taskToSend),
+      });
+      const data = await response.json();
+      setTasks(data);
+      return response.status;
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  return { isLoading, tasks, getTasks, createTasks, deleteTask, updateTask };
 }

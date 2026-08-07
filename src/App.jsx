@@ -4,13 +4,15 @@ import { useTasks } from "./hooks/useTasks";
 import TaskList from "./components/TaskList";
 
 function App() {
-  const { isLoading, tasks, getTasks, createTasks, deleteTask } = useTasks();
+  const { isLoading, tasks, getTasks, createTasks, deleteTask, updateTask } =
+    useTasks();
   const [isCreatingTask, setIsCreatingTask] = useState(false);
-  const [newTask, setNewTask] = useState({
+  const clearNewTask = {
     title: "",
     description: "",
     priority: "",
-  });
+  };
+  const [newTask, setNewTask] = useState(clearNewTask);
 
   useEffect(() => {
     getTasks();
@@ -42,6 +44,7 @@ function App() {
               const res = await createTasks(newTask);
               if (res === 201) {
                 setIsCreatingTask(false);
+                setNewTask(clearNewTask);
               }
             } catch (err) {
               console.log(err);
@@ -70,7 +73,27 @@ function App() {
               setNewTask({ ...newTask, priority: e.target.value })
             }
           />
-          <button>Crear usuario</button>
+          <button
+            style={{
+              border: "none",
+              background: "#302d31",
+              padding: 5,
+              borderRadius: 2,
+            }}
+          >
+            Crear tarea
+          </button>
+          <button
+            style={{
+              border: "none",
+              background: "#6f1e1e",
+              padding: 5,
+              borderRadius: 2,
+            }}
+            onClick={() => setIsCreatingTask(false)}
+          >
+            Volver al menu principal
+          </button>
         </form>
       </div>
     );
@@ -78,10 +101,40 @@ function App() {
 
   return (
     <div>
-      {tasks.map((task) => (
-        <TaskList task={task} key={task.id} handleDelete={deleteTask} />
-      ))}
-      <button onClick={() => setIsCreatingTask(true)}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          flexDirection: "column",
+          gap: 10,
+          marginTop: 20,
+        }}
+      >
+        {tasks.length > 0 ? (
+          tasks.map((task) => (
+            <TaskList
+              task={task}
+              key={task.id}
+              handleDelete={deleteTask}
+              handleUpdateCompleted={updateTask}
+            />
+          ))
+        ) : (
+          <p>No hay tareas disponibles</p>
+        )}
+      </div>
+      <button
+        onClick={() => setIsCreatingTask(true)}
+        style={{
+          border: "none",
+          background: "grey",
+          padding: 5,
+          borderRadius: 2,
+          cursor: "pointer",
+          marginTop: 10,
+        }}
+      >
         Crear una nueva tarea
       </button>
     </div>
