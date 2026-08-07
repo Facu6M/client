@@ -4,6 +4,7 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 export function useTasks() {
   const [tasks, setTasks] = useState([]);
+  const [taskToShow, setTaskToShow] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
   //   Anda
@@ -13,6 +14,7 @@ export function useTasks() {
       const response = await fetch(API_URL);
       const data = await response.json();
       setTasks(data);
+      setTaskToShow(data);
     } catch (err) {
       console.log(err);
     } finally {
@@ -31,6 +33,7 @@ export function useTasks() {
       });
       const data = await response.json();
       setTasks(data);
+      setTaskToShow(data);
       return response.status;
     } catch (err) {
       console.log(err);
@@ -44,6 +47,7 @@ export function useTasks() {
       });
       const newTasks = tasks.filter((t) => t.id !== id);
       setTasks(newTasks);
+      setTaskToShow(newTasks);
       return response.status;
     } catch (err) {
       console.log(err);
@@ -62,11 +66,22 @@ export function useTasks() {
       });
       const data = await response.json();
       setTasks(data);
+      setTaskToShow(data);
       return response.status;
     } catch (err) {
       console.log(err);
     }
   };
 
-  return { isLoading, tasks, getTasks, createTasks, deleteTask, updateTask };
+  return {
+    isLoading,
+    tasks,
+    setTasks,
+    getTasks,
+    createTasks,
+    deleteTask,
+    updateTask,
+    taskToShow,
+    setTaskToShow,
+  };
 }

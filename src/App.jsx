@@ -4,8 +4,16 @@ import { useTasks } from "./hooks/useTasks";
 import TaskList from "./components/TaskList";
 
 function App() {
-  const { isLoading, tasks, getTasks, createTasks, deleteTask, updateTask } =
-    useTasks();
+  const {
+    isLoading,
+    tasks,
+    getTasks,
+    createTasks,
+    deleteTask,
+    updateTask,
+    taskToShow,
+    setTaskToShow,
+  } = useTasks();
   const [isCreatingTask, setIsCreatingTask] = useState(false);
   const clearNewTask = {
     title: "",
@@ -17,6 +25,11 @@ function App() {
   useEffect(() => {
     getTasks();
   }, []);
+
+  const handleFilter = (isCompleted) => {
+    const tasksFilter = tasks.filter((task) => task.completed === isCompleted);
+    setTaskToShow(tasksFilter);
+  };
 
   if (isLoading) {
     return <p>Cargando...</p>;
@@ -111,8 +124,15 @@ function App() {
           marginTop: 20,
         }}
       >
+        <button onClick={() => handleFilter(true)}>
+          Filtrar por completadas
+        </button>
+        <button onClick={() => handleFilter(false)}>
+          Filtrar por NO completadas
+        </button>
+
         {tasks.length > 0 ? (
-          tasks.map((task) => (
+          taskToShow.map((task) => (
             <TaskList
               task={task}
               key={task.id}
