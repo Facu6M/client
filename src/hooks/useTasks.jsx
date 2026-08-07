@@ -6,6 +6,7 @@ export function useTasks() {
   const [tasks, setTasks] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
+  //   Anda
   const getTasks = async () => {
     setIsLoading(true);
     try {
@@ -19,6 +20,35 @@ export function useTasks() {
     }
   };
 
-  return { tasks, getTasks };
-  return { isLoading, tasks, getTasks };
+  const createTasks = async (newTask) => {
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newTask),
+      });
+      const data = await response.json();
+      setTasks(data);
+      return response.status;
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const deleteTask = async (id) => {
+    try {
+      const response = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+      });
+      const newTasks = tasks.filter((t) => t.id !== id);
+      setTasks(newTasks);
+      return response.status;
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  return { isLoading, tasks, getTasks, createTasks, deleteTask };
 }
