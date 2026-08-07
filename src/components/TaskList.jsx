@@ -33,18 +33,20 @@ const TaskList = ({ task, handleDelete, handleUpdateCompleted }) => {
         >
           Eliminar tarea
         </button>
-        <button
-          style={{
-            border: "none",
-            background: "#2fa329",
-            padding: 5,
-            borderRadius: 2,
-            cursor: "pointer",
-          }}
-          onClick={() => handleUpdateCompleted(task)}
-        >
-          Marcar como completada
-        </button>
+        {!task.completed && (
+          <button
+            style={{
+              border: "none",
+              background: "#2fa329",
+              padding: 5,
+              borderRadius: 2,
+              cursor: "pointer",
+            }}
+            onClick={() => handleUpdateCompleted(task)}
+          >
+            Marcar como completada
+          </button>
+        )}
       </div>
     </div>
   );
